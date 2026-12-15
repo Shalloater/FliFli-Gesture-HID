@@ -111,7 +111,10 @@ final class KeyboardCodeDialog extends KeyboardSettingsDialog {
             String type = getContext().getString(KEYBOARD_TYPE_TOUCH_PASSTHROUGH.equals(config.type) ? R.string.touch_passthrough
                     : KEYBOARD_TYPE_COMPUTER.equals(config.type) ? R.string.ui_computer_keyboard : R.string.ui_gesture_keyboard);
             String details = config.name + "\n" + type;
-            if (KEYBOARD_TYPE_FULLSCREEN_GESTURE.equals(config.type)) details += "\n" + getContext().getString(R.string.config_code_action_count, config.bindings.size());
+            if (KEYBOARD_TYPE_FULLSCREEN_GESTURE.equals(config.type)) {
+                int count = config.bindings.size();
+                details += "\n" + getContext().getResources().getQuantityString(R.plurals.keyboard_action_count, count, count);
+            }
             if (KEYBOARD_TYPE_TOUCH_PASSTHROUGH.equals(config.type)) details += "\n" + getContext().getString(R.string.touch_ratio)
                     + "  " + TouchAspectRatio.parse(config.touchAspectRatio).label();
             details += "\n\n" + getContext().getString(R.string.config_code_add_new);

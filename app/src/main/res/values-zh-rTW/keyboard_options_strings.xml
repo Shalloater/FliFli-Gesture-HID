@@ -27,9 +27,11 @@
     <string name="config_code_confirm">匯入為新鍵盤</string>
     <string name="config_code_add_new">將新增鍵盤，不會覆蓋現有鍵盤。</string>
     <string name="config_code_background">請在目前裝置重新選擇背景圖片。</string>
-    <string name="config_code_invalid">設定碼無效、版本不支援、手勢衝突或訊號不支援，請確認已完整複製。</string>
-    <string name="config_code_export_error">無法匯出此鍵盤，請檢查名稱與手勢訊號設定。</string>
+    <string name="config_code_invalid">設定碼無效、版本不支援、觸發方式衝突或訊號不支援，請確認已完整複製。</string>
+    <string name="config_code_export_error">無法匯出此鍵盤，請檢查名稱與動作設定。</string>
     <string name="config_code_clipboard_error">剪貼簿沒有可用的文字設定碼。</string>
-    <string name="config_code_action_count">%1$d 個手勢動作</string>
+    <plurals name="keyboard_action_count">
+        <item quantity="other">%1$d 個動作</item>
+    </plurals>
     <string name="config_code_imported">已匯入鍵盤</string>
 </resources>

@@ -21,11 +21,8 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
-import android.os.VibrationEffect;
-import android.os.Vibrator;
 import android.util.Log;
 
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
@@ -123,13 +120,9 @@ public class HidRemoteService extends Service {
     private BluetoothAdapter bluetoothAdapter;
     private BluetoothHidDevice hidDevice;
     private BluetoothDevice connectedHost;
-    private Vibrator vibrator;
     private boolean hidAppRegistered = false;
     private boolean shuttingDown = false;
     private String status = "初始化中...";
-    private byte[] lastRumbleData = new byte[0];
-    private String lastOutputSource = "未收到";
-    private int lastOutputReportId = -1;
 
     private final BluetoothProfile.ServiceListener hidServiceListener = new BluetoothProfile.ServiceListener() {
         @Override
@@ -157,6 +150,7 @@ public class HidRemoteService extends Service {
         }
     };
 
+    // The descriptor defines no haptic output. Leave host writes to the default callbacks.
     private final BluetoothHidDevice.Callback hidCallback = new BluetoothHidDevice.Callback() {
         @Override
         public void onGetReport(BluetoothDevice device, byte type, byte id, int bufferSize) {
@@ -231,16 +225,6 @@ public class HidRemoteService extends Service {
                 }
             });
         }
-
-        @Override
-        public void onInterruptData(BluetoothDevice device, byte reportId, byte[] data) {
-            mainHandler.post(() -> handleOutputReport(device, reportId, data, "中断"));
-        }
-
-        @Override
-        public void onSetReport(BluetoothDevice device, byte type, byte id, byte[] data) {
-            mainHandler.post(() -> handleOutputReport(device, id, data, "SetReport"));
-        }
     };
 
     @Override
@@ -249,7 +233,6 @@ public class HidRemoteService extends Service {
         startAsForeground();
         BluetoothManager bluetoothManager = (BluetoothManager) getSystemService(Context.BLUETOOTH_SERVICE);
         bluetoothAdapter = bluetoothManager == null ? null : bluetoothManager.getAdapter();
-        vibrator = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
         connectHidProfile();
     }
 
@@ -637,10 +620,6 @@ public class HidRemoteService extends Service {
         cancelSignalPlayback();
         cancelTouchStream(false);
         sendAllReleasedState();
-        cancelPhoneRumble();
-        lastRumbleData = new byte[0];
-        lastOutputSource = "未收到";
-        lastOutputReportId = -1;
         if (hidDevice != null) {
             try {
                 hidDevice.unregisterApp();
@@ -653,55 +632,6 @@ public class HidRemoteService extends Service {
         hidDevice = null;
         connectedHost = null;
         hidAppRegistered = false;
-    }
-
-    private void handleOutputReport(BluetoothDevice device, byte reportId, byte[] data, String source) {
-        if (data == null) {
-            data = new byte[0];
-        }
-        lastRumbleData = Arrays.copyOf(data, data.length);
-        lastOutputSource = source;
-        lastOutputReportId = reportId & 0xFF;
-        notifyStateChanged();
-
-        if (containsNonZeroByte(data)) {
-            applyPhoneRumble(data);
-            setStatus("已接收主机输出报告（" + source + "，ID " + (reportId & 0xFF) + "，" + data.length + " 字节）。");
-        }
-    }
-
-    private boolean containsNonZeroByte(byte[] data) {
-        if (data == null) return false;
-        for (byte value : data) {
-            if (value != 0) return true;
-        }
-        return false;
-    }
-
-    private void applyPhoneRumble(byte[] data) {
-        if (vibrator == null || !vibrator.hasVibrator()) {
-            return;
-        }
-        int strong = data.length > 0 ? data[0] & 0xFF : 0;
-        int weak = data.length > 1 ? data[1] & 0xFF : strong;
-        int amplitude = Math.max(strong, weak);
-        if (amplitude <= 0) {
-            cancelPhoneRumble();
-            return;
-        }
-        int scaledAmplitude = Math.max(1, Math.min(255, amplitude));
-        long durationMs = 120L;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            vibrator.vibrate(VibrationEffect.createOneShot(durationMs, scaledAmplitude));
-        } else {
-            vibrator.vibrate(durationMs);
-        }
-    }
-
-    private void cancelPhoneRumble() {
-        if (vibrator != null) {
-            vibrator.cancel();
-        }
     }
 
     private boolean hasBluetoothConnectPermission() {
@@ -767,6 +697,7 @@ public class HidRemoteService extends Service {
                         : localized.getString(R.string.ui_connected) + " · " + safeDeviceName(connectedHost))
                 .setContentIntent(openPendingIntent)
                 .setOngoing(true)
+                .setOnlyAlertOnce(true)
                 .addAction(new Notification.Action.Builder(R.drawable.ic_launcher, localized.getString(R.string.ui_disconnect), disconnectPendingIntent).build())
                 .addAction(new Notification.Action.Builder(R.drawable.ic_launcher, localized.getString(R.string.notification_stop), stopPendingIntent).build())
                 .build();

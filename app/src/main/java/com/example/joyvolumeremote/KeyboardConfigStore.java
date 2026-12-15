@@ -181,6 +181,10 @@ final class KeyboardConfigStore {
         if (object == null) return null;
         GestureBinding binding = new GestureBinding();
         binding.kind = object.optString("kind", GESTURE_KIND_TAP);
+        if (GESTURE_KIND_KEY.equals(binding.kind)) {
+            binding.keyId = object.optString("keyId", "");
+            if (!java.util.Arrays.asList(PHONE_KEYS).contains(binding.keyId)) return null;
+        }
         binding.fingers = object.optInt("fingers", 1);
         binding.tapCount = object.optInt("tapCount", 1);
         binding.area = object.optString("area", TAP_AREA_FULL);
@@ -194,6 +198,7 @@ final class KeyboardConfigStore {
         JSONObject object = new JSONObject();
         try {
             object.put("kind", binding.kind);
+            if (GESTURE_KIND_KEY.equals(binding.kind)) object.put("keyId", binding.keyId);
             object.put("fingers", binding.fingers);
             object.put("tapCount", binding.tapCount);
             object.put("area", binding.area);
@@ -224,6 +229,14 @@ final class KeyboardConfigStore {
     }
 
     private void normalizeGestureBinding(GestureBinding binding) {
+        if (binding.actionId == null || binding.actionId.trim().isEmpty()) binding.actionId = "none";
+        if (GESTURE_KIND_KEY.equals(binding.kind)) {
+            binding.fingers = 0;
+            binding.tapCount = 0;
+            binding.area = TAP_AREA_FULL;
+            binding.motion = "";
+            return;
+        }
         if (!GESTURE_KIND_MOTION.equals(binding.kind)) binding.kind = GESTURE_KIND_TAP;
         if (binding.fingers < 1 || binding.fingers > 3) binding.fingers = 1;
         if (GESTURE_KIND_TAP.equals(binding.kind)) {
@@ -238,7 +251,6 @@ final class KeyboardConfigStore {
                 binding.fingers = 1;
             }
         }
-        if (binding.actionId == null || binding.actionId.trim().isEmpty()) binding.actionId = "none";
     }
 
     private void addLegacyBindings(CustomKeyboardConfig config, JSONObject actionsObject) {

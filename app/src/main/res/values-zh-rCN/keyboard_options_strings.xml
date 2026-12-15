@@ -27,9 +27,11 @@
     <string name="config_code_confirm">导入为新键盘</string>
     <string name="config_code_add_new">将添加为新键盘，不会覆盖已有键盘。</string>
     <string name="config_code_background">请在当前设备上重新选择背景图片。</string>
-    <string name="config_code_invalid">配置码无效、版本不支持、手势有冲突或信号不受支持，请检查是否完整复制。</string>
-    <string name="config_code_export_error">无法导出此键盘，请检查名称和手势信号设置。</string>
+    <string name="config_code_invalid">配置码无效、版本不支持、触发方式有冲突或信号不受支持，请检查是否完整复制。</string>
+    <string name="config_code_export_error">无法导出此键盘，请检查名称和动作设置。</string>
     <string name="config_code_clipboard_error">剪贴板中没有可用的文字配置码。</string>
-    <string name="config_code_action_count">%1$d 个手势动作</string>
+    <plurals name="keyboard_action_count">
+        <item quantity="other">%1$d 个动作</item>
+    </plurals>
     <string name="config_code_imported">键盘已导入</string>
 </resources>

@@ -49,9 +49,9 @@
     <string name="ui_on">"オン"</string>
     <string name="ui_off">"オフ"</string>
     <string name="ui_vibration_strength">"振動の強さ"</string>
-    <string name="ui_gestures">"ジェスチャー"</string>
-    <string name="ui_add_a_tap_or_swipe_then_choose_the_signal_it_sends">"操作を追加からタップやスワイプを選び、送信する信号を設定します。"</string>
-    <string name="ui_no_gestures_yet_add_a_tap_or_swipe">"タップやスワイプを追加してください。"</string>
+    <string name="ui_gestures">"操作"</string>
+    <string name="ui_add_a_tap_or_swipe_then_choose_the_signal_it_sends">"「操作を追加」でタップ、スワイプ、キーのいずれかを選び、送信する信号を設定します。"</string>
+    <string name="ui_no_gestures_yet_add_a_tap_or_swipe">"「操作を追加」から設定してください。"</string>
     <string name="ui_layout">"レイアウト"</string>
     <string name="ui_orientation">"画面の向き"</string>
     <string name="ui_output">"出力信号"</string>
@@ -120,7 +120,6 @@
     <string name="ui_vibration_123">"振動 "</string>
     <string name="ui_vibration_off">"振動オフ"</string>
     <string name="ui_qwerty">" · QWERTY · "</string>
-    <string name="ui_gestures_126">"件のジェスチャー · "</string>
     <string name="ui_custom_image">"カスタム画像"</string>
     <string name="ui_grant_nearby_devices_permission_then_try_again">"付近のデバイスの権限を許可して再試行してください。"</string>
     <string name="ui_bluetooth_permission_is_required">"Bluetooth の権限が必要です。"</string>

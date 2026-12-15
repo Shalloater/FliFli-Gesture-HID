@@ -43,6 +43,15 @@ public class GestureRulesTest {
         assertFalse(GestureRules.hasBindingConflict(bindings, tap("full", 1), original));
     }
 
+    @Test public void eachPhoneKeyCanBeBoundOnceAlongsideGestures() {
+        GestureBinding up = GestureBinding.forPhoneKey(KeyboardDefinitions.KEY_VOLUME_UP);
+        GestureBinding down = GestureBinding.forPhoneKey(KeyboardDefinitions.KEY_VOLUME_DOWN);
+        java.util.List<GestureBinding> bindings = java.util.Arrays.asList(up, tap("full", 1), motion(1, "swipe_up"));
+        assertTrue(GestureRules.hasBindingConflict(bindings, up.copy(), null));
+        assertFalse(GestureRules.hasBindingConflict(bindings, up.copy(), up));
+        assertFalse(GestureRules.hasBindingConflict(bindings, down, null));
+    }
+
     private GestureBinding tap(String area, int count) {
         GestureBinding binding = new GestureBinding(); binding.kind = KeyboardDefinitions.GESTURE_KIND_TAP;
         binding.fingers = 1; binding.tapCount = count; binding.area = area; return binding;

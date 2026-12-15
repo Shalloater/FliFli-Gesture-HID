@@ -98,8 +98,14 @@ final class KeyboardConfigCode {
             binding.kind = string(entry, "kind"); binding.fingers = integer(entry, "fingers");
             binding.tapCount = integer(entry, "tapCount"); binding.area = string(entry, "area");
             binding.motion = string(entry, "motion"); binding.actionId = string(entry, "actionId");
-            if (binding.fingers < 1 || binding.fingers > 3) throw new IllegalArgumentException("Invalid fingers");
-            if (GESTURE_KIND_TAP.equals(binding.kind)) {
+            if (GESTURE_KIND_KEY.equals(binding.kind)) {
+                binding.keyId = string(entry, "keyId");
+                if (!KEYBOARD_TYPE_FULLSCREEN_GESTURE.equals(config.type) || !Arrays.asList(PHONE_KEYS).contains(binding.keyId)
+                        || binding.fingers != 0 || binding.tapCount != 0 || !TAP_AREA_FULL.equals(binding.area)
+                        || !binding.motion.isEmpty()) throw new IllegalArgumentException("Invalid phone key");
+            } else if (binding.fingers < 1 || binding.fingers > 3) {
+                throw new IllegalArgumentException("Invalid fingers");
+            } else if (GESTURE_KIND_TAP.equals(binding.kind)) {
                 if (binding.tapCount < 1 || binding.tapCount > 3 || !Arrays.asList(TAP_AREAS).contains(binding.area)
                         || !binding.motion.isEmpty()) throw new IllegalArgumentException("Invalid tap");
             } else if (GESTURE_KIND_MOTION.equals(binding.kind)) {

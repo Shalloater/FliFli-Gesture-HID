@@ -12,6 +12,10 @@ final class KeyboardDefinitions {
     static final String KEYBOARD_TYPE_TOUCH_PASSTHROUGH = "touch_passthrough";
     static final String GESTURE_KIND_TAP = "tap";
     static final String GESTURE_KIND_MOTION = "motion";
+    static final String GESTURE_KIND_KEY = "key";
+    static final String KEY_VOLUME_UP = "volume_up";
+    static final String KEY_VOLUME_DOWN = "volume_down";
+    static final String[] PHONE_KEYS = {KEY_VOLUME_UP, KEY_VOLUME_DOWN};
     static final String TAP_AREA_FULL = "full";
     static final String TAP_AREA_LEFT = "left";
     static final String TAP_AREA_RIGHT = "right";

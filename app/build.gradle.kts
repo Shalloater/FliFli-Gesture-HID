@@ -12,8 +12,8 @@ android {
         applicationId = "com.example.joyvolumeremote"
         minSdk = 28
         targetSdk = 35
-        versionCode = 25
-        versionName = "1.5.19"
+        versionCode = 27
+        versionName = "1.5.21"
         testInstrumentationRunner = "android.test.InstrumentationTestRunner"
     }
 

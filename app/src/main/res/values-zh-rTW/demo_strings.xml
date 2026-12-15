@@ -1,5 +1,5 @@
 <resources>
-    <string name="demo_hold_hint">長按動作或觸控手勢可查看示範。</string>
+    <string name="demo_hold_hint">長按手勢可查看示範。</string>
     <string name="demo_loading">正在載入示範</string>
     <string name="demo_failed">未能載入示範，請重試。</string>
     <string name="demo_retry">重試</string>

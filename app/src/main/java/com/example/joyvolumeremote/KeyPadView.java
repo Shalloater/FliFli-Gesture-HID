@@ -5,6 +5,7 @@ import android.graphics.Color;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.HapticFeedbackConstants;
+import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
@@ -48,7 +49,7 @@ import static com.example.joyvolumeremote.GestureRules.*;
         public KeyPadView(Context context) {
             super(context);
             exitGesture = new TwoFingerExitGesture(getResources().getDisplayMetrics().density);
-            setFocusable(true);
+            setFocusableInTouchMode(true);
             setClickable(true);
             setBackgroundColor(Color.BLACK);
         }
@@ -76,6 +77,33 @@ import static com.example.joyvolumeremote.GestureRules.*;
             for (GestureBinding binding : bindings) {
                 gestureBindings.add(binding.copy());
             }
+        }
+
+        @Override
+        protected void onAttachedToWindow() {
+            super.onAttachedToWindow();
+            // Opening the keyboard by touch does not automatically focus a key event target.
+            requestFocus();
+        }
+
+        @Override
+        public boolean dispatchKeyEvent(KeyEvent event) {
+            String keyId;
+            switch (event.getKeyCode()) {
+                case KeyEvent.KEYCODE_VOLUME_UP: keyId = KEY_VOLUME_UP; break;
+                case KeyEvent.KEYCODE_VOLUME_DOWN: keyId = KEY_VOLUME_DOWN; break;
+                default: return super.dispatchKeyEvent(event);
+            }
+            for (GestureBinding binding : gestureBindings) {
+                if (!GESTURE_KIND_KEY.equals(binding.kind) || !keyId.equals(binding.keyId)
+                        || "none".equals(binding.actionId)) continue;
+                // Consume repeats and the release so a held key cannot also change local volume.
+                if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0 && !event.isCanceled()) {
+                    sendBinding(binding.key());
+                }
+                return true;
+            }
+            return super.dispatchKeyEvent(event);
         }
 
         @Override

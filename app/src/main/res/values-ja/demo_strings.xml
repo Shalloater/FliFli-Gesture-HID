@@ -1,5 +1,5 @@
 <resources>
-    <string name="demo_hold_hint">動作やタッチジェスチャーを長押しするとデモを表示します。</string>
+    <string name="demo_hold_hint">ジェスチャーを長押しするとデモを表示します。</string>
     <string name="demo_loading">デモを読み込み中</string>
     <string name="demo_failed">デモを読み込めませんでした。再試行してください。</string>
     <string name="demo_retry">再試行</string>

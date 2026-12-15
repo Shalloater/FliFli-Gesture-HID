@@ -1,8 +1,12 @@
 <resources>
     <string name="binding_edit_title">동작 편집</string>
-    <string name="binding_edit_hint">실행 제스처와 보낼 신호를 선택한 후 완료를 눌러 저장하세요.</string>
-    <string name="binding_trigger">실행 제스처</string>
-    <string name="binding_choose_trigger">실행 제스처 선택</string>
-    <string name="binding_conflict">다른 동작이 이 제스처를 사용 중이거나 탭 영역이 겹칩니다.</string>
+    <string name="binding_edit_hint">입력 방식과 보낼 신호를 선택한 후 완료를 눌러 저장하세요.</string>
+    <string name="binding_trigger">입력 방식</string>
+    <string name="binding_choose_trigger">입력 방식 선택</string>
+    <string name="binding_conflict">다른 동작에서 이 입력 방식을 사용 중이거나 탭 영역이 겹칩니다.</string>
+    <string name="binding_keys">버튼</string>
+    <string name="binding_volume_up">볼륨 높이기 버튼</string>
+    <string name="binding_volume_down">볼륨 낮추기 버튼</string>
+    <string name="binding_key_hint">이 키보드를 사용하는 동안 설정한 버튼을 누를 때마다 동작이 한 번 실행되며 휴대전화 볼륨은 바뀌지 않습니다.</string>
     <string name="binding_missing">이 동작이 변경되었습니다. 창을 닫고 다시 열어주세요.</string>
 </resources>

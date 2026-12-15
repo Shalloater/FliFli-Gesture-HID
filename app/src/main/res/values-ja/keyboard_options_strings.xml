@@ -27,9 +27,11 @@
     <string name="config_code_confirm">新しいキーボードとして追加</string>
     <string name="config_code_add_new">既存のキーボードを上書きせず、新しく追加します。</string>
     <string name="config_code_background">背景画像はこの端末で再選択してください。</string>
-    <string name="config_code_invalid">コードが無効、未対応のバージョン、ジェスチャーの重複、または未対応の信号です。コード全体をコピーしてください。</string>
-    <string name="config_code_export_error">書き出せません。名前とジェスチャーの信号を確認してください。</string>
+    <string name="config_code_invalid">コードが無効、未対応のバージョン、入力方法の重複、または未対応の信号です。コード全体をコピーしてください。</string>
+    <string name="config_code_export_error">書き出せません。名前と操作の設定を確認してください。</string>
     <string name="config_code_clipboard_error">クリップボードに使用可能なテキストコードがありません。</string>
-    <string name="config_code_action_count">ジェスチャー %1$d 個</string>
+    <plurals name="keyboard_action_count">
+        <item quantity="other">操作 %1$d 件</item>
+    </plurals>
     <string name="config_code_imported">キーボードを読み込みました</string>
 </resources>

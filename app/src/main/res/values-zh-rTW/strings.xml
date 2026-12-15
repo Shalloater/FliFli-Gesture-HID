@@ -49,9 +49,9 @@
     <string name="ui_on">"開啟"</string>
     <string name="ui_off">"關閉"</string>
     <string name="ui_vibration_strength">"振動強度"</string>
-    <string name="ui_gestures">"手勢動作"</string>
-    <string name="ui_add_a_tap_or_swipe_then_choose_the_signal_it_sends">"點選新增動作，切換點按或滑動，再選擇要傳送的訊號"</string>
-    <string name="ui_no_gestures_yet_add_a_tap_or_swipe">"尚無手勢，請新增點按或滑動。"</string>
+    <string name="ui_gestures">"動作"</string>
+    <string name="ui_add_a_tap_or_swipe_then_choose_the_signal_it_sends">"點選「新增動作」，選擇點按、滑動或按鍵，再選擇要傳送的訊號。"</string>
+    <string name="ui_no_gestures_yet_add_a_tap_or_swipe">"尚無動作。點選「新增動作」開始設定。"</string>
     <string name="ui_layout">"操作配置"</string>
     <string name="ui_orientation">"使用方向"</string>
     <string name="ui_output">"傳送訊號"</string>
@@ -120,7 +120,6 @@
     <string name="ui_vibration_123">"振動 "</string>
     <string name="ui_vibration_off">"振動關閉"</string>
     <string name="ui_qwerty">" · QWERTY 配置 · "</string>
-    <string name="ui_gestures_126">" 個手勢 · "</string>
     <string name="ui_custom_image">"自訂圖片"</string>
     <string name="ui_grant_nearby_devices_permission_then_try_again">"請授予附近裝置權限，再試一次。"</string>
     <string name="ui_bluetooth_permission_is_required">"需要藍牙連線權限。"</string>

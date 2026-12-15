@@ -1,8 +1,12 @@
 <resources>
     <string name="binding_edit_title">Edit action</string>
-    <string name="binding_edit_hint">Choose the trigger gesture and output signal, then tap Done to save.</string>
-    <string name="binding_trigger">Trigger gesture</string>
-    <string name="binding_choose_trigger">Choose trigger gesture</string>
-    <string name="binding_conflict">Another action uses this gesture, or its tap region overlaps.</string>
+    <string name="binding_edit_hint">Choose a trigger and a signal, then tap Done to save.</string>
+    <string name="binding_trigger">Trigger</string>
+    <string name="binding_choose_trigger">Choose a trigger</string>
+    <string name="binding_conflict">This trigger is already in use or its tap area overlaps another action.</string>
+    <string name="binding_keys">Keys</string>
+    <string name="binding_volume_up">Volume up button</string>
+    <string name="binding_volume_down">Volume down button</string>
+    <string name="binding_key_hint">While this keyboard is open, mapped buttons trigger one action per press and leave phone volume unchanged.</string>
     <string name="binding_missing">This action has changed. Close this window and open it again.</string>
 </resources>

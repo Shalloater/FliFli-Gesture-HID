@@ -8,7 +8,18 @@ final class GestureBinding {
     int tapCount;
     String area;
     String motion;
+    String keyId;
     String actionId;
+
+    static GestureBinding forPhoneKey(String keyId) {
+        GestureBinding binding = new GestureBinding();
+        binding.kind = GESTURE_KIND_KEY;
+        binding.keyId = keyId;
+        binding.area = TAP_AREA_FULL;
+        binding.motion = "";
+        binding.actionId = "none";
+        return binding;
+    }
 
     GestureBinding copy() {
         GestureBinding copy = new GestureBinding();
@@ -17,11 +28,13 @@ final class GestureBinding {
         copy.tapCount = tapCount;
         copy.area = area;
         copy.motion = motion;
+        copy.keyId = keyId;
         copy.actionId = actionId;
         return copy;
     }
 
     String key() {
+        if (GESTURE_KIND_KEY.equals(kind)) return GESTURE_KIND_KEY + ":" + keyId;
         if (GESTURE_KIND_TAP.equals(kind)) {
             return tapKey(fingers, tapCount, area);
         }

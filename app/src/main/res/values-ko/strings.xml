@@ -49,9 +49,9 @@
     <string name="ui_on">"켜짐"</string>
     <string name="ui_off">"꺼짐"</string>
     <string name="ui_vibration_strength">"진동 강도"</string>
-    <string name="ui_gestures">"제스처"</string>
-    <string name="ui_add_a_tap_or_swipe_then_choose_the_signal_it_sends">"동작 추가에서 탭 또는 스와이프를 선택하고 전송할 신호를 설정하세요."</string>
-    <string name="ui_no_gestures_yet_add_a_tap_or_swipe">"탭 또는 스와이프를 추가하세요."</string>
+    <string name="ui_gestures">"동작"</string>
+    <string name="ui_add_a_tap_or_swipe_then_choose_the_signal_it_sends">"동작 추가에서 탭, 스와이프 또는 버튼을 선택하고 전송할 신호를 설정하세요."</string>
+    <string name="ui_no_gestures_yet_add_a_tap_or_swipe">"아직 동작이 없습니다. 동작 추가를 눌러 설정하세요."</string>
     <string name="ui_layout">"레이아웃"</string>
     <string name="ui_orientation">"화면 방향"</string>
     <string name="ui_output">"출력 신호"</string>
@@ -120,7 +120,6 @@
     <string name="ui_vibration_123">"진동 "</string>
     <string name="ui_vibration_off">"진동 꺼짐"</string>
     <string name="ui_qwerty">" · QWERTY · "</string>
-    <string name="ui_gestures_126">"개 제스처 · "</string>
     <string name="ui_custom_image">"사용자 이미지"</string>
     <string name="ui_grant_nearby_devices_permission_then_try_again">"주변 기기 권한을 허용한 후 다시 시도하세요."</string>
     <string name="ui_bluetooth_permission_is_required">"Bluetooth 권한이 필요합니다."</string>

@@ -32,6 +32,7 @@ import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
 import android.util.TypedValue;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.EditText;
@@ -128,6 +129,22 @@ public class MainActivity extends Activity {
 
     private interface PickerSelectionHandler {
         void onSelect(int index);
+    }
+
+    private static final class PickerPage {
+        final String tabLabel;
+        final String hint;
+        final List<PickerItem> items;
+        final int selectedIndex;
+        final PickerSelectionHandler handler;
+
+        PickerPage(String tabLabel, String hint, List<PickerItem> items, int selectedIndex, PickerSelectionHandler handler) {
+            this.tabLabel = tabLabel;
+            this.hint = hint;
+            this.items = items;
+            this.selectedIndex = selectedIndex;
+            this.handler = handler;
+        }
     }
 
     private static final class PickerItem {
@@ -1108,10 +1125,13 @@ public class MainActivity extends Activity {
 
     private void pickTrigger(CustomKeyboardConfig draft, GestureBinding ignored, GestureBinding current,
             GestureBindingEditorDialog.GestureSelected selected) {
+        int selectedTap = -1, selectedMotion = -1, selectedKey = -1;
         List<PickerItem> tapItems = new ArrayList<>();
         List<int[]> tapValues = new ArrayList<>();
         for (int fingers = 1; fingers <= 3; fingers++) {
             for (int taps = 1; taps <= 3; taps++) {
+                if (current != null && GESTURE_KIND_TAP.equals(current.kind)
+                        && current.fingers == fingers && current.tapCount == taps) selectedTap = tapItems.size();
                 tapItems.add(new PickerItem(fingerLabel(fingers) + tapCountLabel(taps), getString(R.string.ui_tap_gesture), null,
                         IconView.ICON_GESTURE_KEYBOARD, appearance.accent(), true, GestureBinding.tapKey(fingers, taps, TAP_AREA_FULL)));
                 tapValues.add(new int[]{fingers, taps});
@@ -1129,26 +1149,31 @@ public class MainActivity extends Activity {
                 binding.area = TAP_AREA_FULL;
                 binding.motion = motion;
                 binding.actionId = "none";
+                if (current != null && binding.key().equals(current.key())) selectedMotion = motions.size();
                 boolean configured = GestureRules.hasBindingConflict(draft.bindings, binding, ignored);
                 motions.add(new PickerItem(gestureTitle(binding), configured ? getString(R.string.ui_already_configured) : getString(R.string.ui_full_screen_gesture),
                         configured ? getString(R.string.ui_configured) : null, IconView.ICON_GESTURE_KEYBOARD, appearance.accent(), !configured, binding.key()));
                 motionValues.add(binding);
             }
         }
-        List<List<PickerItem>> groups = new ArrayList<>();
-        groups.add(tapItems); groups.add(motions);
-        int[] selectedIndices = {-1, -1};
-        int initialPage = current != null && GESTURE_KIND_MOTION.equals(current.kind) ? 1 : 0;
-        if (current != null) {
-            if (initialPage == 0) selectedIndices[0] = (current.fingers - 1) * 3 + current.tapCount - 1;
-            else for (int i = 0; i < motionValues.size(); i++) if (motionValues.get(i).key().equals(current.key())) selectedIndices[1] = i;
+        List<PickerItem> keys = new ArrayList<>();
+        for (String keyId : PHONE_KEYS) {
+            GestureBinding binding = GestureBinding.forPhoneKey(keyId);
+            if (current != null && binding.key().equals(current.key())) selectedKey = keys.size();
+            boolean configured = GestureRules.hasBindingConflict(draft.bindings, binding, ignored);
+            keys.add(new PickerItem(gestureTitle(binding), null, configured ? getString(R.string.ui_configured) : null,
+                    IconView.ICON_DEVICE, appearance.accent(), !configured));
         }
+        String demoHint = getString(R.string.demo_hold_hint);
         showChoiceDialog(getString(current == null ? R.string.ui_add_action : R.string.binding_choose_trigger),
-                getString(R.string.demo_hold_hint), groups, selectedIndices, initialPage, new PickerSelectionHandler[]{which -> {
-            int[] value = tapValues.get(which);
-            pickTapArea(draft, ignored, current, value[0], value[1], selected);
-        }, which -> selected.accept(motionValues.get(which))},
-                new String[]{getString(R.string.ui_tap), getString(R.string.ui_swipe)});
+                new PickerPage(getString(R.string.ui_tap), demoHint, tapItems, selectedTap, which -> {
+                    int[] value = tapValues.get(which);
+                    pickTapArea(draft, ignored, current, value[0], value[1], selected);
+                }),
+                new PickerPage(getString(R.string.ui_swipe), demoHint, motions, selectedMotion,
+                        which -> selected.accept(motionValues.get(which))),
+                new PickerPage(getString(R.string.binding_keys), getString(R.string.binding_key_hint), keys, selectedKey,
+                        which -> selected.accept(GestureBinding.forPhoneKey(PHONE_KEYS[which]))));
     }
 
     private void pickTapArea(CustomKeyboardConfig draft, GestureBinding ignored, GestureBinding current, int fingers, int taps,
@@ -1254,18 +1279,10 @@ public class MainActivity extends Activity {
             int selectedIndex,
             PickerSelectionHandler selectionHandler
     ) {
-        List<List<PickerItem>> groups = new ArrayList<>(); groups.add(items);
-        showChoiceDialog(title, subtitle, groups, selectedIndex, new PickerSelectionHandler[]{selectionHandler}, null);
+        showChoiceDialog(title, new PickerPage(null, subtitle, items, selectedIndex, selectionHandler));
     }
 
-    private void showChoiceDialog(String title, String subtitle, List<List<PickerItem>> groups, int selectedIndex,
-            PickerSelectionHandler[] handlers, String[] tabLabels) {
-        int[] selectedIndices = new int[groups.size()]; java.util.Arrays.fill(selectedIndices, -1); selectedIndices[0] = selectedIndex;
-        showChoiceDialog(title, subtitle, groups, selectedIndices, 0, handlers, tabLabels);
-    }
-
-    private void showChoiceDialog(String title, String subtitle, List<List<PickerItem>> groups, int[] selectedIndices, int initialPage,
-            PickerSelectionHandler[] handlers, String[] tabLabels) {
+    private void showChoiceDialog(String title, PickerPage... pages) {
         final AlertDialog[] dialogRef = new AlertDialog[1];
 
         LinearLayout dialogCard = createCardLayout(dp(24), 3f);
@@ -1281,19 +1298,15 @@ public class MainActivity extends Activity {
         titleView.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         dialogCard.addView(titleView, new LinearLayout.LayoutParams(-1, -2));
 
-        if (subtitle != null && !subtitle.trim().isEmpty()) {
-            TextView subtitleView = new TextView(this);
-            subtitleView.setText(subtitle);
-            setTextSizeSp(subtitleView, 10.5f);
-            subtitleView.setTextColor(Color.rgb(91, 102, 121));
-            subtitleView.setPadding(0, dp(5), 0, 0);
-            dialogCard.addView(subtitleView, new LinearLayout.LayoutParams(-1, -2));
-        }
+        TextView subtitleView = new TextView(this);
+        setTextSizeSp(subtitleView, 10.5f);
+        subtitleView.setTextColor(Color.rgb(91, 102, 121));
+        subtitleView.setPadding(0, dp(5), 0, 0);
+        dialogCard.addView(subtitleView, new LinearLayout.LayoutParams(-1, -2));
 
         LinearLayout list = makeInnerList();
         list.setBackground(null);
         list.setPadding(0, dp(2), 0, dp(2));
-        populatePickerRows(list, groups.get(initialPage), selectedIndices[initialPage], handlers[initialPage], dialogRef);
 
         FrameLayout listViewport = new FrameLayout(this);
         listViewport.setBackground(roundedRect(Color.WHITE, dp(18), Color.rgb(234, 239, 248), 1));
@@ -1311,28 +1324,38 @@ public class MainActivity extends Activity {
         scrollView.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
         scrollView.addView(list, new ScrollView.LayoutParams(-1, -2));
 
-        if (tabLabels != null) {
-            PickerTabs tabs = new PickerTabs(this, tabLabels, true, index -> {
-                populatePickerRows(list, groups.get(index), selectedIndices[index], handlers[index], dialogRef);
-                scrollView.scrollTo(0, 0);
-            });
+        int screenHeight = getResources().getDisplayMetrics().heightPixels;
+        boolean tabbed = pages.length > 1;
+        int maxListHeight = Math.min(dp(390), Math.max(dp(tabbed ? 180 : 220), screenHeight - dp(tabbed ? 368 : 320)));
+        listViewport.addView(scrollView, new FrameLayout.LayoutParams(-1, -1));
+        LinearLayout.LayoutParams viewportParams = new LinearLayout.LayoutParams(-1, -2);
+        viewportParams.topMargin = dp(12);
+        PickerTabs.Listener showPage = index -> {
+            PickerPage page = pages[index];
+            subtitleView.setText(page.hint);
+            subtitleView.setVisibility(page.hint == null ? View.GONE : View.VISIBLE);
+            int count = page.items.size();
+            int estimatedHeight = count * dp(58) + Math.max(0, count - 1) * dp(1) + dp(4);
+            viewportParams.height = estimatedHeight > maxListHeight ? maxListHeight : ViewGroup.LayoutParams.WRAP_CONTENT;
+            populatePickerRows(list, page.items, page.selectedIndex, page.handler, dialogRef);
+            scrollView.scrollTo(0, 0);
+        };
+        int initialPage = 0;
+        if (tabbed) {
+            String[] tabLabels = new String[pages.length];
+            for (int i = 0; i < pages.length; i++) {
+                tabLabels[i] = pages[i].tabLabel;
+                if (pages[i].selectedIndex >= 0) initialPage = i;
+            }
+            PickerTabs tabs = new PickerTabs(this, tabLabels, true, showPage);
             tabs.setSelectedIndex(initialPage);
             LinearLayout.LayoutParams tabParams = new LinearLayout.LayoutParams(-1, -2);
             tabParams.topMargin = dp(8);
             dialogCard.addView(tabs, tabParams);
         }
 
-        int screenHeight = getResources().getDisplayMetrics().heightPixels;
-        int count = 0;
-        for (List<PickerItem> group : groups) count = Math.max(count, group.size());
-        int estimatedListHeight = count * dp(58) + Math.max(0, count - 1) * dp(1) + dp(4);
-        int maxListHeight = Math.min(dp(390), Math.max(dp(tabLabels == null ? 220 : 180), screenHeight - dp(tabLabels == null ? 320 : 368)));
-        boolean needsScroll = estimatedListHeight > maxListHeight;
-        listViewport.addView(scrollView, new FrameLayout.LayoutParams(-1, needsScroll ? -1 : -2));
-
-        LinearLayout.LayoutParams viewportParams = new LinearLayout.LayoutParams(-1, needsScroll ? maxListHeight : -2);
-        viewportParams.topMargin = dp(12);
         dialogCard.addView(listViewport, viewportParams);
+        showPage.onSelected(initialPage);
 
         TextView cancelButton = makeSmallTextButton(getString(R.string.ui_cancel), v -> {
             if (dialogRef[0] != null) dialogRef[0].dismiss();
@@ -1907,8 +1930,12 @@ public class MainActivity extends Activity {
         row.setPadding(dp(14), dp(14), dp(14), dp(14));
         makeInteractive(row);
         row.setOnClickListener(v -> showBindingEditor(draft, binding, isNew));
-        row.setOnLongClickListener(v -> { showGesturePreview(binding.key()); return true; });
-        row.addView(gestureThumbnail(binding.key()));
+        if (GESTURE_KIND_KEY.equals(binding.kind)) {
+            row.addView(makeIconBubble(34, appearance.tint(), IconView.ICON_DEVICE, appearance.accent(), 1.6f));
+        } else {
+            row.setOnLongClickListener(v -> { showGesturePreview(binding.key()); return true; });
+            row.addView(gestureThumbnail(binding.key()));
+        }
 
         LinearLayout textWrap = new LinearLayout(this);
         textWrap.setOrientation(LinearLayout.VERTICAL);
@@ -2014,6 +2041,9 @@ public class MainActivity extends Activity {
 
     private String gestureTitle(GestureBinding binding) {
         if (binding == null) return getString(R.string.ui_unknown_gesture);
+        if (GESTURE_KIND_KEY.equals(binding.kind)) {
+            return getString(KEY_VOLUME_UP.equals(binding.keyId) ? R.string.binding_volume_up : R.string.binding_volume_down);
+        }
         if (GESTURE_KIND_TAP.equals(binding.kind)) {
             return fingerLabel(binding.fingers)
                     + tapCountLabel(binding.tapCount)
@@ -2074,7 +2104,9 @@ public class MainActivity extends Activity {
         if (isComputerKeyboard(config)) {
             return keyboardTypeLabel(config.type) + getString(R.string.ui_qwerty) + remoteOrientationLabel(config.type);
         }
-        return keyboardTypeLabel(config.type) + " · " + config.bindings.size() + getString(R.string.ui_gestures_126) + vibration;
+        int count = config.bindings.size();
+        return keyboardTypeLabel(config.type) + " · " + getResources().getQuantityString(R.plurals.keyboard_action_count, count, count)
+                + " · " + vibration;
     }
 
     private String keyboardBackgroundLabel(CustomKeyboardConfig config) {

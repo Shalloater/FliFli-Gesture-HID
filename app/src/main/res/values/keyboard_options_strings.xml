@@ -27,9 +27,12 @@
     <string name="config_code_confirm">Import as new</string>
     <string name="config_code_add_new">Adds a new keyboard without replacing existing keyboards.</string>
     <string name="config_code_background">Choose the background image again on this device.</string>
-    <string name="config_code_invalid">Invalid or unsupported code, conflicting gestures, or unsupported signals. Check that you copied the entire code.</string>
-    <string name="config_code_export_error">This keyboard cannot be exported. Check its name and gesture signals.</string>
+    <string name="config_code_invalid">Invalid or unsupported code, conflicting triggers, or unsupported signals. Check that you copied the entire code.</string>
+    <string name="config_code_export_error">This keyboard cannot be exported. Check its name and actions.</string>
     <string name="config_code_clipboard_error">The clipboard does not contain a usable text code.</string>
-    <string name="config_code_action_count">%1$d gesture actions</string>
+    <plurals name="keyboard_action_count">
+        <item quantity="one">%1$d action</item>
+        <item quantity="other">%1$d actions</item>
+    </plurals>
     <string name="config_code_imported">Keyboard imported</string>
 </resources>

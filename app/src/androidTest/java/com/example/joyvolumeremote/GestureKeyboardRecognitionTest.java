@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.os.SystemClock;
 import android.test.InstrumentationTestCase;
 import android.view.InputDevice;
+import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.widget.FrameLayout;
 import java.util.ArrayList;
@@ -34,6 +35,51 @@ public class GestureKeyboardRecognitionTest extends InstrumentationTestCase {
     @Override protected void tearDown() throws Exception {
         getInstrumentation().runOnMainSync(activity::finish);
         super.tearDown();
+    }
+
+    public void testVolumeKeysWorkThroughWindowAfterTouchAndStopOnExit() throws Exception {
+        GestureBinding up = GestureBinding.forPhoneKey(KEY_VOLUME_UP);
+        GestureBinding down = GestureBinding.forPhoneKey(KEY_VOLUME_DOWN);
+        up.actionId = "kb_page_up";
+        down.actionId = "kb_page_down";
+        bind(up, down, tap(1, 1, TAP_AREA_FULL));
+        assertTrue("The gesture keyboard must receive keys in touch mode", view.isFocused());
+        getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_VOLUME_UP);
+        getInstrumentation().setInTouchMode(true);
+        event(MotionEvent.ACTION_DOWN, new int[]{0}, new float[]{.5f, .5f});
+        event(MotionEvent.ACTION_UP, new int[]{0}, new float[]{.5f, .5f});
+        getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_VOLUME_DOWN);
+        getInstrumentation().waitForIdleSync();
+        assertEquals(Arrays.asList("key:volume_up", "tap:1:1:full", "key:volume_down"), triggered);
+        getInstrumentation().runOnMainSync(() -> {
+            FrameLayout next = new FrameLayout(activity);
+            next.setFocusableInTouchMode(true);
+            next.setOnKeyListener((v, code, event) -> code == KeyEvent.KEYCODE_VOLUME_UP);
+            activity.setContentView(next);
+            next.requestFocus();
+        });
+        getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_VOLUME_UP);
+        getInstrumentation().waitForIdleSync();
+        assertEquals(3, triggered.size());
+    }
+
+    public void testOnlyEnabledVolumeKeyConsumesBothEdgesAndDoesNotRepeat() {
+        GestureBinding up = GestureBinding.forPhoneKey(KEY_VOLUME_UP);
+        up.actionId = "kb_a";
+        bind(up);
+        getInstrumentation().runOnMainSync(() -> {
+            int code = KeyEvent.KEYCODE_VOLUME_UP;
+            assertTrue(view.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, code)));
+            assertTrue(view.dispatchKeyEvent(new KeyEvent(0, 0, KeyEvent.ACTION_DOWN, code, 1)));
+            assertTrue(view.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, code)));
+            assertFalse(view.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_VOLUME_DOWN)));
+            assertFalse(view.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_VOLUME_DOWN)));
+            assertFalse(view.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_A)));
+        });
+        bind(GestureBinding.forPhoneKey(KEY_VOLUME_UP));
+        getInstrumentation().runOnMainSync(() ->
+                assertFalse(view.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_VOLUME_UP))));
+        assertEquals(Arrays.asList("key:volume_up"), triggered);
     }
 
     public void testTwoFingerSingleTapAcceptsEitherLiftOrder() throws Exception {

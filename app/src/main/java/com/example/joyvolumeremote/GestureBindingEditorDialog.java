@@ -95,9 +95,9 @@ final class GestureBindingEditorDialog extends Dialog {
         field.setBackground(new RippleDrawable(android.content.res.ColorStateList.valueOf(appearance.primary()),
                 shape(Color.rgb(250, 251, 253), 14, Color.rgb(226, 231, 237)), null));
         field.setFocusable(true); field.setOnClickListener(click);
-        if (demoId != null) field.setOnLongClickListener(v -> { listener.preview(demoId); return true; });
         GestureDemoCatalog.Demo demo = demoId == null ? null : demos.find(demoId);
         if (demo != null) {
+            field.setOnLongClickListener(v -> { listener.preview(demoId); return true; });
             ImageView image = new ImageView(getContext()); image.setImageDrawable(new GestureThumbnailDrawable(demo, appearance));
             image.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             LinearLayout.LayoutParams imageParams = new LinearLayout.LayoutParams(dp(32), dp(40)); imageParams.rightMargin = dp(10);

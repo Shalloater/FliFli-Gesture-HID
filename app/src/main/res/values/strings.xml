@@ -49,9 +49,9 @@
     <string name="ui_on">"On"</string>
     <string name="ui_off">"Off"</string>
     <string name="ui_vibration_strength">"Vibration strength"</string>
-    <string name="ui_gestures">"Gestures"</string>
-    <string name="ui_add_a_tap_or_swipe_then_choose_the_signal_it_sends">"Use Add action to choose a tap or swipe, then select its signals."</string>
-    <string name="ui_no_gestures_yet_add_a_tap_or_swipe">"No gestures yet. Add a tap or swipe."</string>
+    <string name="ui_gestures">"Actions"</string>
+    <string name="ui_add_a_tap_or_swipe_then_choose_the_signal_it_sends">"Choose a tap, swipe or key in Add action, then select a signal."</string>
+    <string name="ui_no_gestures_yet_add_a_tap_or_swipe">"No actions yet. Tap Add action to get started."</string>
     <string name="ui_layout">"Layout"</string>
     <string name="ui_orientation">"Orientation"</string>
     <string name="ui_output">"Output"</string>
@@ -120,7 +120,6 @@
     <string name="ui_vibration_123">"Vibration "</string>
     <string name="ui_vibration_off">"Vibration off"</string>
     <string name="ui_qwerty">" · QWERTY · "</string>
-    <string name="ui_gestures_126">" gestures · "</string>
     <string name="ui_custom_image">"Custom image"</string>
     <string name="ui_grant_nearby_devices_permission_then_try_again">"Grant Nearby devices permission, then try again."</string>
     <string name="ui_bluetooth_permission_is_required">"Bluetooth permission is required."</string>

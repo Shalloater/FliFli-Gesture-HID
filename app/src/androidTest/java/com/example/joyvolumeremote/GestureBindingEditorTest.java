@@ -2,12 +2,14 @@ package com.example.joyvolumeremote;
 
 import android.app.Activity;
 import android.app.Dialog;
+import android.bluetooth.BluetoothDevice;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.Rect;
 import android.test.InstrumentationTestCase;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
@@ -15,6 +17,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -89,6 +92,69 @@ public class GestureBindingEditorTest extends InstrumentationTestCase {
         click(editor, R.string.ui_done);
         assertEquals(3, config.bindings.size()); assertEquals("tap:3:3:right", stored().bindings.get(0).key());
         assertEquals("kb_z", stored().bindings.get(0).actionId);
+    }
+
+    public void testAddAndEditPhoneKeysPreservesSignalsAndDisablesDuplicates() throws Exception {
+        click(find(activity.getWindow().getDecorView(), text(R.string.ui_add_action)));
+        click(choices(), R.string.binding_keys);
+        View keys = choices().getWindow().getDecorView();
+        assertNotNull(find(keys, text(R.string.binding_key_hint)));
+        assertTrue(find(keys, text(R.string.binding_volume_down)).isEnabled());
+        screenshot("volume-keys");
+        clickRow(find(keys, text(R.string.binding_volume_up)));
+        SignalPickerDialog picker = (SignalPickerDialog) field(activity, "signalPicker");
+        click((View) ((Map<?,?>) field(picker, "keyButtons")).get("kb_page_up"));
+        click(picker, R.string.ui_done);
+        GestureBinding saved = stored().bindings.get(3);
+        assertEquals("key:volume_up", saved.key());
+        assertEquals("kb_page_up", saved.actionId);
+        TextView row = find(activity.getWindow().getDecorView(), text(R.string.binding_volume_up));
+        assertFalse(clickable(row).isLongClickable());
+        clickRow(row);
+        GestureBindingEditorDialog editor = editor();
+        clickField(editor, R.string.binding_trigger);
+        keys = choices().getWindow().getDecorView();
+        assertTrue(find(keys, text(R.string.binding_keys)).isSelected());
+        assertTrue(clickable(find(keys, text(R.string.binding_volume_up))).isSelected());
+        clickRow(find(keys, text(R.string.binding_volume_down)));
+        assertEquals("kb_page_up", working(editor).actionId);
+        screenshot("volume-key-editor");
+        click(editor, R.string.ui_done);
+        assertEquals("key:volume_down", stored().bindings.get(3).key());
+
+        open(original); editor = editor();
+        clickField(editor, R.string.binding_trigger);
+        click(choices(), R.string.binding_keys);
+        keys = choices().getWindow().getDecorView();
+        assertFalse(find(keys, text(R.string.binding_volume_down)).isEnabled());
+        screenshot("volume-key-used");
+        clickRow(find(keys, text(R.string.binding_volume_up)));
+        click(editor, R.string.ui_done);
+        assertEquals("key:volume_up", stored().bindings.get(0).key());
+        assertEquals("kb_a", stored().bindings.get(0).actionId);
+        verifyPhoneKeyOutput(stored());
+    }
+
+    private void verifyPhoneKeyOutput(CustomKeyboardConfig saved) throws Exception {
+        Object service = field(activity, "hidService");
+        List<String> sent = new ArrayList<>();
+        try {
+            main(() -> {
+                setField(activity, "hidService", new HidRemoteService() {
+                    @Override public void sendProgram(SignalProgram program) { sent.add(program.encode()); }
+                });
+                call("showRemotePage", new Class<?>[]{BluetoothDevice.class, CustomKeyboardConfig.class}, null, saved);
+            });
+            settle();
+            getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_VOLUME_UP);
+            getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_VOLUME_DOWN);
+            getInstrumentation().waitForIdleSync();
+            assertEquals(Arrays.asList("kb_a", "kb_page_up"), sent);
+            back();
+            assertFalse((boolean) field(activity, "showingRemotePage"));
+        } finally {
+            main(() -> setField(activity, "hidService", service));
+        }
     }
 
     public void testCurrentGestureCanBeReselectedAndOtherOverlapsStayDisabled() throws Exception {

@@ -44,14 +44,14 @@
     <string name="ui_full_screen_background">"全屏背景"</string>
     <string name="ui_haptics">"交互振动"</string>
     <string name="ui_vibration">"振动反馈"</string>
-    <string name="ui_vibrate_on_input">"手势触发时振动"</string>
-    <string name="ui_no_vibration_on_input">"手势触发时不振动"</string>
+    <string name="ui_vibrate_on_input">"输入时振动"</string>
+    <string name="ui_no_vibration_on_input">"输入时不振动"</string>
     <string name="ui_on">"开启"</string>
     <string name="ui_off">"关闭"</string>
     <string name="ui_vibration_strength">"振动强度"</string>
-    <string name="ui_gestures">"手势动作"</string>
-    <string name="ui_add_a_tap_or_swipe_then_choose_the_signal_it_sends">"点击新增动作，切换点按或滑动，再选择要发送的信号"</string>
-    <string name="ui_no_gestures_yet_add_a_tap_or_swipe">"还没有手势动作。请添加点按或滑动动作。"</string>
+    <string name="ui_gestures">"动作"</string>
+    <string name="ui_add_a_tap_or_swipe_then_choose_the_signal_it_sends">"点击「新增动作」，选择点按、滑动或按键，再选择要发送的信号。"</string>
+    <string name="ui_no_gestures_yet_add_a_tap_or_swipe">"还没有动作。点击「新增动作」开始设置。"</string>
     <string name="ui_layout">"操作布局"</string>
     <string name="ui_orientation">"使用方向"</string>
     <string name="ui_output">"发送信号"</string>
@@ -120,7 +120,6 @@
     <string name="ui_vibration_123">"振动 "</string>
     <string name="ui_vibration_off">"振动关闭"</string>
     <string name="ui_qwerty">" · QWERTY 布局 · "</string>
-    <string name="ui_gestures_126">" 个手势 · "</string>
     <string name="ui_custom_image">"自定义图片"</string>
     <string name="ui_grant_nearby_devices_permission_then_try_again">"请先授予“附近设备/蓝牙”权限，然后再点一次。"</string>
     <string name="ui_bluetooth_permission_is_required">"操作蓝牙失败：缺少蓝牙连接权限。"</string>

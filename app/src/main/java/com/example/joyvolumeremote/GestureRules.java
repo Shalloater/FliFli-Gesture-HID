@@ -6,10 +6,11 @@ final class GestureRules {
     private GestureRules() {}
     static boolean hasBindingConflict(java.util.List<GestureBinding> bindings, GestureBinding candidate, GestureBinding ignored) {
         for (GestureBinding binding : bindings) {
-            if (binding == ignored || !binding.kind.equals(candidate.kind) || binding.fingers != candidate.fingers) continue;
+            if (binding == ignored || !binding.kind.equals(candidate.kind)) continue;
             if (GESTURE_KIND_TAP.equals(candidate.kind)) {
-                if (binding.tapCount == candidate.tapCount && tapRegionsOverlap(binding.area, candidate.area)) return true;
-            } else if (binding.motion.equals(candidate.motion)) return true;
+                if (binding.fingers == candidate.fingers && binding.tapCount == candidate.tapCount
+                        && tapRegionsOverlap(binding.area, candidate.area)) return true;
+            } else if (binding.key().equals(candidate.key())) return true;
         }
         return false;
     }

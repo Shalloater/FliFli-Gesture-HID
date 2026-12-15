@@ -1,5 +1,5 @@
 <resources>
-    <string name="demo_hold_hint">长按动作或触控手势可查看演示。</string>
+    <string name="demo_hold_hint">长按手势可查看演示。</string>
     <string name="demo_loading">正在加载演示</string>
     <string name="demo_failed">演示未能加载，请重试。</string>
     <string name="demo_retry">重试</string>

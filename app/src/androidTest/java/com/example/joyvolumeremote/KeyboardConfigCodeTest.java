@@ -37,6 +37,37 @@ public class KeyboardConfigCodeTest extends InstrumentationTestCase {
         assertEquals(binding.key(), decoded.config.bindings.get(0).key()); assertEquals(binding.actionId, decoded.config.bindings.get(0).actionId);
     }
 
+    public void testPhoneKeysKeepSignalsThroughSharingAndLocalStorage() {
+        CustomKeyboardConfig original = sample(KEYBOARD_TYPE_FULLSCREEN_GESTURE);
+        GestureBinding up = GestureBinding.forPhoneKey(KEY_VOLUME_UP);
+        GestureBinding down = GestureBinding.forPhoneKey(KEY_VOLUME_DOWN);
+        up.actionId = "kb_page_up";
+        down.actionId = "signal:1:SEQUENCE:100:kb_ctrl,kb_c;kb_tab";
+        original.bindings.add(up); original.bindings.add(down);
+        store.importKeyboardConfig(KeyboardConfigCode.decode(KeyboardConfigCode.encode(original)).config);
+        CustomKeyboardConfig loaded = store.loadKeyboardConfigs().get(1);
+        assertEquals(2, loaded.bindings.size());
+        assertEquals("key:volume_up", loaded.bindings.get(0).key());
+        assertEquals(up.actionId, loaded.bindings.get(0).actionId);
+        assertEquals("key:volume_down", loaded.bindings.get(1).key());
+        assertEquals(down.actionId, loaded.bindings.get(1).actionId);
+    }
+
+    public void testInvalidAndDuplicatePhoneKeysAreRejected() throws Exception {
+        JSONObject payload = payload();
+        CustomKeyboardConfig config = sample(KEYBOARD_TYPE_FULLSCREEN_GESTURE);
+        GestureBinding up = GestureBinding.forPhoneKey(KEY_VOLUME_UP);
+        up.actionId = "kb_page_up"; config.bindings.add(up);
+        JSONObject keyboard = KeyboardConfigStore.toJson(config);
+        payload.put("keyboard", keyboard);
+        JSONArray bindings = keyboard.getJSONArray("bindings");
+        JSONObject entry = bindings.getJSONObject(0);
+        entry.put("keyId", "power"); rejects(pack(payload.toString()));
+        entry.remove("keyId"); rejects(pack(payload.toString()));
+        entry.put("keyId", KEY_VOLUME_UP).put("fingers", 1); rejects(pack(payload.toString()));
+        entry.put("fingers", 0); bindings.put(entry); rejects(pack(payload.toString()));
+    }
+
     public void testImportAddsFreshIdEvenWithStaleCounterAndKeepsExistingKeyboard() throws Exception {
         String existing = preferences.getString("custom_keyboards_json", "");
         preferences.edit().putInt("next_keyboard_id", 1).commit();
